@@ -1,0 +1,29 @@
+@host = http://localhost:5217/api/v1
+
+GET {{host}}/health/live
+
+###
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{ "phone": "0911000099", "fullName": "Sara Kebede", "password": "Passw0rd!" }
+
+###
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "phone": "0911000001", "password": "Passw0rd!" }
+
+###
+POST {{host}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{login.response.body.refreshToken}}" }
+
+###
+POST {{host}}/auth/logout
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "refreshToken": "{{login.response.body.refreshToken}}" }
