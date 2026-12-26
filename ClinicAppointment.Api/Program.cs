@@ -35,6 +35,10 @@ builder.Services.AddSingleton<IRefreshTokenRepository, InMemoryRefreshTokenRepos
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<AuthService>();
 // Members 2, 3 and 4: register your repositories, services and handlers here.
+// Member 4 (workflow):
+builder.Services.AddSingleton<IAppointmentRepository, InMemoryAppointmentRepository>();
+builder.Services.AddScoped<IEmailNotificationService, LogEmailNotificationService>();
+builder.Services.AddScoped<AppointmentWorkflowService>();
 
 //JWT
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new();
