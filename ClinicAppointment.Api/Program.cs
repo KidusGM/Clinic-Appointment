@@ -80,7 +80,30 @@ builder.Services.AddRateLimiter(o =>
     };
 });
 
+builder.Services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, o =>
+{
+    Task Write(HttpContext ctx, Error e)
+    {
+        ctx.Response.StatusCode = e.Status;
+        return ctx.Response.WriteAsJsonAsync(new
+        { title = e.Message, status = e.Status, code = e.Code, traceId = ctx.TraceIdentifier });
+    }
+
+    o.Events = new JwtBearerEvents
+    {
+        OnChallenge = c =>
+        {
+            c.HandleResponse();
+            c.Response.Headers.WWWAuthenticate = "Bearer";
+            return Write(c.HttpContext, Errors.Unauthorized);
+        },
+        OnForbidden = c => Write(c.HttpContext, Errors.Forbidden)
+    };
+});
+
 var app = builder.Build();
+
+app.UseMiddleware<ClinicAppointment.Api.Middleware.RequestLogging>();
 
 app.UseExceptionHandler();
 if (!app.Environment.IsDevelopment())

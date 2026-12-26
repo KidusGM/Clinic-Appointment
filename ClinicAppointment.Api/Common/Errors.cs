@@ -20,4 +20,6 @@ public static class Errors
     public static readonly Error AlreadyNoShow = new("ALREADY_NO_SHOW", 409, "Already marked as no-show.");
     public static readonly Error IllegalTransition = new("ILLEGAL_TRANSITION", 409, "That status change is not allowed.");
     public static readonly Error RateLimited = new("RATE_LIMITED", 429, "Too many attempts. Try again later.");
+    public static readonly Error Unauthorized = new("UNAUTHORIZED", 401, "A valid token is required.");
+    public static readonly Error Forbidden = new("FORBIDDEN", 403, "You are not allowed to do this.");
 }
