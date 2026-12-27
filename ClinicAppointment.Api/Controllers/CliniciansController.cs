@@ -12,6 +12,7 @@ namespace ClinicAppointment.Api.Controllers;
 public record ClinicianResponse(
     int Id,
     int UserId,
+    string Name,
     int ClinicId,
     string Speciality,
     string ClinicName,
@@ -29,7 +30,9 @@ public record CreateSlotRequest(
 
 [Authorize]
 [ApiController]
-public class CliniciansController(ISlotRepository repository) : ControllerBase
+public class CliniciansController(
+    ISlotRepository repository,
+    IUserRepository userRepository) : ControllerBase
 {
     private string Role => User.FindFirstValue(ClaimTypes.Role) ?? "";
 
@@ -48,19 +51,22 @@ public class CliniciansController(ISlotRepository repository) : ControllerBase
 
         var result = await repository.GetCliniciansAsync(page, limit, ct);
 
-        var items = result.Items.Select(c =>
-        {
-            var clinic = repository.GetClinicAsync(c.ClinicId, ct)
-                .GetAwaiter().GetResult();
+        var items = new List<ClinicianResponse>();
 
-            return new ClinicianResponse(
-                c.Id,
-                c.UserId,
-                c.ClinicId,
-                c.Speciality,
+        foreach (var clinician in result.Items)
+        {
+            var user = await userRepository.GetAsync(clinician.UserId, ct);
+            var clinic = await repository.GetClinicAsync(clinician.ClinicId, ct);
+
+            items.Add(new ClinicianResponse(
+                clinician.Id,
+                clinician.UserId,
+                user?.FullName ?? "Unknown Clinician",
+                clinician.ClinicId,
+                clinician.Speciality,
                 clinic?.Name ?? "",
-                clinic?.Area ?? "");
-        }).ToList();
+                clinic?.Area ?? ""));
+        }
 
         return Ok(new PagedResult<ClinicianResponse>(
             items, result.TotalCount, page, limit));
@@ -80,11 +86,13 @@ public class CliniciansController(ISlotRepository repository) : ControllerBase
                 message = Errors.ClinicianNotFound.Message
             });
 
+        var user = await userRepository.GetAsync(clinician.UserId, ct);
         var clinic = await repository.GetClinicAsync(clinician.ClinicId, ct);
 
         return Ok(new ClinicianResponse(
             clinician.Id,
             clinician.UserId,
+            user?.FullName ?? "Unknown Clinician",
             clinician.ClinicId,
             clinician.Speciality,
             clinic?.Name ?? "",
@@ -118,8 +126,12 @@ public class CliniciansController(ISlotRepository repository) : ControllerBase
         var result = await repository.GetSlotsAsync(
             clinicianId, page, limit, ct);
 
-        var items = result.Items.Select(s =>
-            new SlotResponse(s.Id, s.ClinicianId, s.StartUtc, s.DurationMin))
+        var items = result.Items
+            .Select(s => new SlotResponse(
+                s.Id,
+                s.ClinicianId,
+                s.StartUtc,
+                s.DurationMin))
             .ToList();
 
         return Ok(new PagedResult<SlotResponse>(
