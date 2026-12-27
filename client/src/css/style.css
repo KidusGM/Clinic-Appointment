@@ -21,3 +21,431 @@ input, select { font: inherit; padding: 0.6rem; border: 1px solid var(--border);
 .btn-light { background: #fff; color: var(--primary); }
 .error { color: #b91c1c; }
 .success { color: #15803d; }
+
+
+
+
+
+/* =========================================
+   SELAM CLINIC - PROFESSIONAL UI DESIGN
+   Member 3: Clinician browsing
+========================================= */
+
+:root {
+    --primary: #087f78;
+    --primary-dark: #06645f;
+    --primary-light: #e6f5f3;
+    --accent: #f0a35e;
+    --bg: #f4f8fa;
+    --card: #ffffff;
+    --text: #18313b;
+    --muted: #71838d;
+    --border: #e2eaed;
+    --shadow: 0 8px 28px rgba(25, 55, 65, 0.07);
+    --shadow-hover: 0 14px 34px rgba(25, 55, 65, 0.13);
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    line-height: 1.65;
+}
+
+/* Navigation */
+
+.navbar {
+    background: #075e59;
+    padding: 1rem max(5%, calc((100% - 1200px) / 2));
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.09);
+}
+
+.brand {
+    font-size: 1.4rem;
+    letter-spacing: -0.5px;
+    font-weight: 800;
+}
+
+.links {
+    gap: 1.5rem;
+}
+
+    .links a {
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: opacity 0.2s ease;
+    }
+
+        .links a:hover {
+            opacity: 0.75;
+        }
+
+/* Main content */
+
+.container {
+    max-width: 1160px;
+    padding: 3rem 1.5rem;
+}
+
+    .container > h1 {
+        font-size: clamp(1.9rem, 4vw, 2.6rem);
+        font-weight: 800;
+        letter-spacing: -1px;
+        color: #123b42;
+        margin-bottom: 0.45rem;
+    }
+
+    .container > p {
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+    }
+
+/* Buttons */
+
+.btn {
+    background: var(--primary);
+    border-radius: 9px;
+    padding: 0.7rem 1.2rem;
+    font-weight: 700;
+    font-size: 0.94rem;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+    .btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+
+.btn-light {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+    .btn-light:hover {
+        background: #d3eeea;
+        color: var(--primary-dark);
+    }
+
+/* Search and filter panel */
+
+.clinician-controls {
+    display: grid;
+    grid-template-columns: minmax(240px, 1.3fr) 2fr;
+    gap: 1.25rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 1.4rem;
+    margin: 2rem 0;
+    box-shadow: var(--shadow);
+}
+
+.clinician-search,
+.clinician-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+    .clinician-search label,
+    .clinician-filters label {
+        color: #344e58;
+        font-size: 0.88rem;
+        font-weight: 700;
+    }
+
+    .clinician-search input,
+    .clinician-filters select {
+        width: 100%;
+        min-height: 46px;
+        background: #f8fbfc;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 0.7rem 0.9rem;
+        color: var(--text);
+        outline: none;
+        transition: border 0.2s, box-shadow 0.2s;
+    }
+
+        .clinician-search input:focus,
+        .clinician-filters select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(8, 127, 120, 0.12);
+        }
+
+.clinician-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+    gap: 1rem;
+}
+
+    .clinician-filters label:not(.favourites-filter) {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+.favourites-filter {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 0.5rem !important;
+    padding-bottom: 0.8rem;
+    white-space: nowrap;
+}
+
+    .favourites-filter input {
+        width: 17px;
+        height: 17px;
+        accent-color: var(--primary);
+    }
+
+/* Clinician list */
+
+.clinician-count {
+    font-size: 0.92rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 1.5rem 0;
+}
+
+.grid {
+    gap: 1.4rem;
+}
+
+.clinician-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 1.5rem;
+    background: white;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .clinician-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--primary);
+    }
+
+    .clinician-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+.clinician-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.clinician-card h2 {
+    font-size: 1.2rem;
+    line-height: 1.35;
+    font-weight: 800;
+    color: #173c43;
+}
+
+.clinician-speciality {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 0.25rem 0.7rem;
+    margin-top: 0.55rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.clinician-card > p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin: 0.65rem 0;
+}
+
+    .clinician-card > p strong {
+        color: #344e58;
+    }
+
+.clinician-card .btn {
+    margin-top: 1rem;
+}
+
+.clinician-details-link {
+    display: inline-block;
+}
+
+/* Favourite button */
+
+.clinician-card-header .btn {
+    min-width: 43px;
+    min-height: 43px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: #d45d70;
+}
+
+/* Clinician details */
+
+.clinician-details {
+    margin-top: 1.5rem;
+    margin-bottom: 2.5rem;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    background: white;
+}
+
+    .clinician-details h1 {
+        color: #123b42;
+        font-size: 2rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .clinician-details p {
+        color: var(--muted);
+        padding: 0.55rem 0;
+        border-bottom: 1px solid #edf1f3;
+    }
+
+        .clinician-details p strong {
+            color: #344e58;
+        }
+
+/* Appointment slots */
+
+.available-slots {
+    margin-top: 2rem;
+}
+
+    .available-slots h2 {
+        color: #173c43;
+        font-size: 1.6rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .available-slots > p {
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+    }
+
+    .available-slots .card {
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 1.4rem;
+        background: white;
+        box-shadow: var(--shadow);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .available-slots .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .available-slots .card h3 {
+            color: #173c43;
+            font-size: 1.05rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .available-slots .card p {
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+/* Login and registration forms */
+
+.form {
+    background: white;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+}
+
+    .form input {
+        min-height: 45px;
+        border-radius: 8px;
+    }
+
+        .form input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(8, 127, 120, 0.12);
+        }
+
+/* Feedback */
+
+.error {
+    background: #fff0f0;
+    border: 1px solid #ffd4d4;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    margin: 1rem 0;
+}
+
+.success {
+    background: #eaf8f0;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+}
+
+/* Responsive design */
+
+@media (max-width: 850px) {
+    .clinician-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .clinician-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .favourites-filter {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .container {
+        padding: 2rem 1rem;
+    }
+
+    .navbar {
+        padding: 1rem;
+    }
+
+    .links {
+        gap: 0.8rem;
+    }
+
+    .clinician-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .clinician-card {
+        padding: 1.2rem;
+    }
+
+    .clinician-details {
+        padding: 1.3rem;
+    }
+
+        .clinician-details h1 {
+            font-size: 1.6rem;
+        }
+}
+
