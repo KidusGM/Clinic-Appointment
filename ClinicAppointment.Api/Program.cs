@@ -56,6 +56,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o =>
 {
+    o.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "ClinicAppointment.Api.xml"));
     o.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     { Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT" });
     o.AddSecurityRequirement(new OpenApiSecurityRequirement
