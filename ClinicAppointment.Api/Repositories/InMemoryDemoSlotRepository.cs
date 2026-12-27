@@ -7,6 +7,7 @@ public interface ISlotRepository
 {
     Task<Slot?> GetSlotAsync(int id, CancellationToken ct);
     Task<Clinician?> GetClinicianAsync(int id, CancellationToken ct);
+    Task<Clinician?> GetClinicianByUserAsync(int userId, CancellationToken ct);
     Task<Clinic?> GetClinicAsync(int id, CancellationToken ct);
 
     Task<(IReadOnlyList<Clinician> Items, int TotalCount)>
@@ -67,6 +68,14 @@ public class InMemoryDemoSlotRepository : ISlotRepository
         lock (_lock)
         {
             return Task.FromResult(_clinicians.Find(c => c.Id == id));
+        }
+    }
+
+    public Task<Clinician?> GetClinicianByUserAsync(int userId, CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            return Task.FromResult(_clinicians.Find(c => c.UserId == userId));
         }
     }
 

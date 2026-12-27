@@ -94,23 +94,50 @@ public class BookingService
             await MapToDtoAsync(appointment, slot, ct));
     }
 
-    // Logged-in patient lists their own appointments.
+    // Logged-in patient or clinician lists their own appointments.
     public async Task<Result<PagedResult<AppointmentDto>>> ListMineAsync(
-        int patientId,
+        int userId,
         string role,
         int page,
         int limit,
         CancellationToken ct)
     {
-        if (role != Roles.Patient)
-            return Result<PagedResult<AppointmentDto>>.Fail(
-                Errors.NotYourAppointment);
-
         page = Math.Max(1, page);
         limit = Math.Clamp(limit, 1, 100);
 
-        var result = await _appointments.ForPatientAsync(
-            patientId, page, limit, ct);
+        PagedResult<Appointment> result;
+        if (role == Roles.Patient)
+        {
+            result = await _appointments.ForPatientAsync(
+                userId, page, limit, ct);
+        }
+        else if (role == Roles.Clinician)
+        {
+            var clinician = await _slots.GetClinicianByUserAsync(userId, ct);
+            if (clinician is null)
+                return Result<PagedResult<AppointmentDto>>.Fail(
+                    Errors.NotYourAppointment);
+
+            var slotIds = new List<int>();
+            var slotPage = 1;
+            int totalSlots;
+            do
+            {
+                var slots = await _slots.GetSlotsAsync(
+                    clinician.Id, slotPage, 100, ct);
+                slotIds.AddRange(slots.Items.Select(s => s.Id));
+                totalSlots = slots.TotalCount;
+                slotPage++;
+            } while (slotIds.Count < totalSlots);
+
+            result = await _appointments.ForSlotsAsync(
+                slotIds, page, limit, ct);
+        }
+        else
+        {
+            return Result<PagedResult<AppointmentDto>>.Fail(
+                Errors.NotYourAppointment);
+        }
 
         var items = new List<AppointmentDto>();
 

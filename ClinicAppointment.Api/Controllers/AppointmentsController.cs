@@ -45,10 +45,9 @@ public class AppointmentsController(BookingService booking) : ControllerBase
             await booking.GetAsync(
                 id, this.CurrentUserId(), Role, ct));
 
-    // Logged-in patient lists their own appointments.
+    // Logged-in patient or clinician lists their own appointments.
     // Default page size is 3.
     [HttpGet("mine")]
-    [Authorize(Roles = Roles.Patient)]
     [ProducesResponseType(200)]
     [ProducesResponseType(401)]
     public async Task<ActionResult<PagedResult<AppointmentDto>>> Mine(
