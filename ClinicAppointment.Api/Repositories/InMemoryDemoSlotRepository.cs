@@ -16,10 +16,15 @@ public interface ISlotRepository
         GetSlotsAsync(int? clinicianId, int page, int pageSize, CancellationToken ct);
 
     Task<bool> HasOverlappingSlotAsync(
-        int clinicianId, DateTime startUtc, int durationMin,
+        int clinicianId,
+        DateTime startUtc,
+        int durationMin,
         CancellationToken ct);
 
     Task<Slot> CreateSlotAsync(Slot slot, CancellationToken ct);
+
+    // Checks for overlap and creates the slot in one atomic operation.
+    Task<Slot?> TryCreateSlotAsync(Slot slot, CancellationToken ct);
 }
 
 public class InMemoryDemoSlotRepository : ISlotRepository
@@ -52,19 +57,25 @@ public class InMemoryDemoSlotRepository : ISlotRepository
     public Task<Slot?> GetSlotAsync(int id, CancellationToken ct)
     {
         lock (_lock)
+        {
             return Task.FromResult(_slots.Find(s => s.Id == id));
+        }
     }
 
     public Task<Clinician?> GetClinicianAsync(int id, CancellationToken ct)
     {
         lock (_lock)
+        {
             return Task.FromResult(_clinicians.Find(c => c.Id == id));
+        }
     }
 
     public Task<Clinic?> GetClinicAsync(int id, CancellationToken ct)
     {
         lock (_lock)
+        {
             return Task.FromResult(_clinics.Find(c => c.Id == id));
+        }
     }
 
     public Task<(IReadOnlyList<Clinician> Items, int TotalCount)>
@@ -88,12 +99,16 @@ public class InMemoryDemoSlotRepository : ISlotRepository
     {
         lock (_lock)
         {
-            var query = _slots.AsEnumerable();
+            IEnumerable<Slot> query = _slots;
 
             if (clinicianId.HasValue)
+            {
                 query = query.Where(s => s.ClinicianId == clinicianId.Value);
+            }
 
-            var ordered = query.OrderBy(s => s.StartUtc).ToList();
+            var ordered = query
+                .OrderBy(s => s.StartUtc)
+                .ToList();
 
             var items = ordered
                 .Skip((page - 1) * pageSize)
@@ -106,13 +121,15 @@ public class InMemoryDemoSlotRepository : ISlotRepository
     }
 
     public Task<bool> HasOverlappingSlotAsync(
-        int clinicianId, DateTime startUtc, int durationMin,
+        int clinicianId,
+        DateTime startUtc,
+        int durationMin,
         CancellationToken ct)
     {
-        var endUtc = startUtc.AddMinutes(durationMin);
-
         lock (_lock)
         {
+            var endUtc = startUtc.AddMinutes(durationMin);
+
             var overlap = _slots.Any(s =>
                 s.ClinicianId == clinicianId &&
                 startUtc < s.StartUtc.AddMinutes(s.DurationMin) &&
@@ -122,6 +139,7 @@ public class InMemoryDemoSlotRepository : ISlotRepository
         }
     }
 
+    // Kept for compatibility with existing repository consumers.
     public Task<Slot> CreateSlotAsync(Slot slot, CancellationToken ct)
     {
         lock (_lock)
@@ -130,6 +148,31 @@ public class InMemoryDemoSlotRepository : ISlotRepository
             _slots.Add(created);
 
             return Task.FromResult(created);
+        }
+    }
+
+    // Use this method for new slot creation through the API.
+    // The overlap check and insertion happen under the same lock.
+    public Task<Slot?> TryCreateSlotAsync(Slot slot, CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            var endUtc = slot.StartUtc.AddMinutes(slot.DurationMin);
+
+            var overlaps = _slots.Any(s =>
+                s.ClinicianId == slot.ClinicianId &&
+                slot.StartUtc < s.StartUtc.AddMinutes(s.DurationMin) &&
+                s.StartUtc < endUtc);
+
+            if (overlaps)
+            {
+                return Task.FromResult<Slot?>(null);
+            }
+
+            var created = slot with { Id = _nextSlotId++ };
+            _slots.Add(created);
+
+            return Task.FromResult<Slot?>(created);
         }
     }
 }
