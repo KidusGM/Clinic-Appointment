@@ -12,17 +12,19 @@ namespace ClinicAppointment.Api.Services;
 // CheckedIn -> Completed (clinician). Any other change returns 409.
 public class AppointmentWorkflowService(
     IAppointmentRepository appointments,
+    ISlotRepository slots,
     IEmailNotificationService email)
 {
-    // TEMPORARY until Member 2 slots are merged: seeded slot -> clinician user.
-    // Slot 1 belongs to clinician user 3, slot 2 to clinician user 4.
-    // Replace this one method with Slot -> Clinician -> User lookup at merge.
-    private static int? ClinicianUserIdForSlot(int slotId) => slotId switch
+    // Real ownership lookup: Slot -> Clinician -> User.
+    private async Task<int?> ClinicianUserIdForSlotAsync(
+        int slotId, CancellationToken ct)
     {
-        1 => 3,
-        2 => 4,
-        _ => null
-    };
+        var slot = await slots.GetSlotAsync(slotId, ct);
+        if (slot is null) return null;
+
+        var clinician = await slots.GetClinicianAsync(slot.ClinicianId, ct);
+        return clinician?.UserId;
+    }
 
     public Task<Result<AppointmentWorkflowDto>> ConfirmAsync(
         int id, int userId, string role, CancellationToken ct) =>
@@ -53,8 +55,10 @@ public class AppointmentWorkflowService(
             return Result<AppointmentWorkflowDto>.Fail(Errors.AppointmentNotFound);
 
         var isPatientOwner = role == Roles.Patient && appointment.PatientId == userId;
+        var clinicianUserId = await ClinicianUserIdForSlotAsync(
+            appointment.SlotId, ct);
         var isSlotClinician = role == Roles.Clinician
-            && ClinicianUserIdForSlot(appointment.SlotId) == userId;
+            && clinicianUserId == userId;
 
         // 403 check: only the patient who booked, or the slot's clinician,
         // can change this appointment.

@@ -11,6 +11,9 @@ public interface IAppointmentRepository
     Task<PagedResult<Appointment>> ForPatientAsync(
         int patientId, int page, int limit, CancellationToken ct);
 
+    Task<PagedResult<Appointment>> ForSlotsAsync(
+        IReadOnlyCollection<int> slotIds, int page, int limit, CancellationToken ct);
+
     // Returns the saved appointment, or null if the slot is taken.
     // A cancelled appointment does not block the slot.
     Task<Appointment?> TryBookAsync(Appointment appointment, CancellationToken ct);
@@ -49,6 +52,21 @@ public class InMemoryAppointmentRepository : IAppointmentRepository
         {
             var mine = _appointments
                 .Where(a => a.PatientId == patientId)
+                .OrderBy(a => a.Id)
+                .ToList();
+            var items = mine.Skip((page - 1) * limit).Take(limit).ToList();
+            return Task.FromResult(new PagedResult<Appointment>(items, mine.Count, page, limit));
+        }
+    }
+
+    public Task<PagedResult<Appointment>> ForSlotsAsync(
+        IReadOnlyCollection<int> slotIds, int page, int limit, CancellationToken ct)
+    {
+        lock (_gate)
+        {
+            var ids = slotIds.ToHashSet();
+            var mine = _appointments
+                .Where(a => ids.Contains(a.SlotId))
                 .OrderBy(a => a.Id)
                 .ToList();
             var items = mine.Skip((page - 1) * limit).Take(limit).ToList();
