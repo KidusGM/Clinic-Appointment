@@ -7,6 +7,7 @@ import Register from '../pages/Register.jsx';
 import Clinicians from '../pages/Clinicians.jsx';
 import ClinicianDetails from '../pages/ClinicianDetails.jsx';
 import Appointments from '../pages/Appointments.jsx';
+import BookAppointment from '../pages/BookAppointment.jsx';
 import NotFound from '../pages/NotFound.jsx';
 
 export default function AppRoutes() {
@@ -22,6 +23,14 @@ export default function AppRoutes() {
                 element={
                     <ProtectedRoute>
                         <Appointments />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/book/:slotId"
+                element={
+                    <ProtectedRoute>
+                        <BookAppointment />
                     </ProtectedRoute>
                 }
             />
