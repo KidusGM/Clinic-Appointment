@@ -1,4 +1,6 @@
 # Clinic Appointment API
+Deployed it in Vercel
+https://clinic-appointment-sand.vercel.app/
 
 A .NET 8 Web API for clinic appointment booking, clinician availability, and appointment workflow management.
 
